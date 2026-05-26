@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shawarma House Cotonou - Le Vrai Goût du Shawarma</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0D0D0D',
+                            card: '#1A1A1A',
+                            accent: '#FF9900',
+                            accentHover: '#E65100',
+                            gray: '#A3A3A3'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <style>
+        .menu-tab-active {
+            background-color: #FF9900;
+            color: #0D0D0D;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0D0D0D;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #FF9900;
+            border-radius: 4px;
+        }
+        /* Map custom styling */
+        #map {
+            height: 350px;
+            width: 100%;
+            border-radius: 1rem;
+            z-index: 10;
+        }
+    </style>
+</head>
+<body class="bg-brand-dark text-white font-sans overflow-x-hidden antialiased">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-brand-dark/95 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-brand-accent rounded-full flex items-center justify-center shadow-lg shadow-brand-accent/20">
+                    <i class="fa-solid fa-fire text-brand-dark text-xl animate-pulse"></i>
+                </div>
+                <div>
+                    <span class="font-display font-extrabold text-xl tracking-wider text-white">SHAWARMA</span>
+                    <span class="font-display font-extrabold text-xl tracking-wider text-brand-accent">HOUSE</span>
+                </div>
+            </a>
+
+            <!-- Desktop Nav Links -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#accueil" class="text-sm font-medium hover:text-brand-accent transition-colors duration-200">Accueil</a>
+                <a href="#concept" class="text-sm font-medium hover:text-brand-accent transition-colors duration-200">Notre Concept</a>
+                <a href="#menu" class="text-sm font-medium hover:text-brand-accent transition-colors duration-200">Le Menu</a>
+                <a href="#galerie" class="text-sm font-medium hover:text-brand-accent transition-colors duration-200">Galerie</a>
+                <a href="#contact" class="text-sm font-medium hover:text-brand-accent transition-colors duration-200">Contact & Accès</a>
+            </nav>
+
+            <!-- CTA Desktop & Cart Button -->
+            <div class="flex items-center space-x-4">
+                <!-- Shopping Cart Icon Indicator -->
+                <button onclick="toggleCartDrawer()" class="relative p-2.5 bg-brand-card hover:bg-white/10 rounded-full transition-colors duration-200 group">
+                    <i class="fa-solid fa-basket-shopping text-white group-hover:text-brand-accent text-lg"></i>
+                    <span id="cart-count" class="hidden absolute -top-1 -right-1 bg-brand-accent text-brand-dark font-bold text-xs w-5 h-5 rounded-full flex items-center justify-center animate-bounce">0</span>
+                </button>
+
+                <a href="tel:+2290166433333" class="hidden lg:flex items-center space-x-2 bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-bold px-5 py-2.5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg shadow-brand-accent/15">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>+229 01 66 43 33 33</span>
+                </a>
+
+                <!-- Mobile menu button -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-white hover:text-brand-accent focus:outline-none">
+                    <i id="menu-icon" class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Panel -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brand-dark border-b border-white/5 px-4 pt-2 pb-6 space-y-3 transition-all duration-300">
+            <a href="#accueil" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-brand-card hover:text-brand-accent transition-all">Accueil</a>
+            <a href="#concept" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-brand-card hover:text-brand-accent transition-all">Notre Concept</a>
+            <a href="#menu" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-brand-card hover:text-brand-accent transition-all">Le Menu</a>
+            <a href="#galerie" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-brand-card hover:text-brand-accent transition-all">Galerie</a>
+            <a href="#contact" onclick="toggleMobileMenu()" class="block py-2 px-3 rounded-lg hover:bg-brand-card hover:text-brand-accent transition-all">Contact & Accès</a>
+            <div class="pt-4 border-t border-white/5 flex flex-col space-y-3">
+                <a href="tel:+2290166433333" class="flex items-center justify-center space-x-2 bg-brand-accent text-brand-dark font-bold py-3 rounded-lg">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>Appeler le restaurant</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="accueil" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Background Overlay Image with rich dark gradient -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&q=80&w=2000" 
+                 alt="Delicious Shawarma background" 
+                 class="w-full h-full object-cover opacity-35 scale-105 filter blur-[2px]">
+            <div class="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/80 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-brand-dark to-brand-dark/40"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- Left Text Column -->
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <span class="inline-flex items-center px-4 py-1.5 rounded-full bg-brand-accent/10 border border-brand-accent/20 text-brand-accent text-sm font-semibold tracking-wide uppercase animate-pulse">
+                    <i class="fa-solid fa-map-pin mr-2"></i> À Cotonou - Fidjrossè
+                </span>
+                
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl xl:text-7xl leading-tight tracking-tight">
+                    Le vrai goût du <br class="hidden sm:inline">
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-accent to-orange-500">Shawarma</span> à Cotonou !
+                </h1>
+                
+                <p class="text-brand-gray text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                    Une viande juteuse marinée selon notre recette secrète, saisie à la perfection sur broche, servie dans un pain libanais ultra frais avec notre sauce maison onctueuse.
+                </p>
+
+                <!-- CTA Actions -->
+                <div class="flex flex-col sm:flex-row justify-center lg:justify-start items-center gap-4 pt-4">
+                    <a href="#menu" class="w-full sm:w-auto text-center bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-extrabold px-8 py-4 rounded-full transition-all duration-300 transform hover:scale-105 shadow-xl shadow-brand-accent/25 flex items-center justify-center space-x-3">
+                        <i class="fa-solid fa-utensils"></i>
+                        <span>Commander maintenant</span>
+                    </a>
+                    <a href="tel:+2290166433333" class="w-full sm:w-auto text-center bg-transparent hover:bg-white/5 text-white border-2 border-white/20 hover:border-brand-accent/50 font-bold px-8 py-3.5 rounded-full transition-all duration-300 flex items-center justify-center space-x-3">
+                        <i class="fa-solid fa-phone text-brand-accent"></i>
+                        <span>Nous Appeler</span>
+                    </a>
+                </div>
+
+                <!-- Features Badges -->
+                <div class="grid grid-cols-3 gap-4 pt-8 max-w-md mx-auto lg:mx-0 border-t border-white/5">
+                    <div class="text-center lg:text-left">
+                        <div class="text-2xl font-bold text-brand-accent">100%</div>
+                        <div class="text-xs text-brand-gray">Frais & Maison</div>
+                    </div>
+                    <div class="text-center lg:text-left border-x border-white/10 px-4">
+                        <div class="text-2xl font-bold text-brand-accent">Rapide</div>
+                        <div class="text-xs text-brand-gray">Chaud & Savoureux</div>
+                    </div>
+                    <div class="text-center lg:text-left">
+                        <div class="text-2xl font-bold text-brand-accent">Livraison</div>
+                        <div class="text-xs text-brand-gray">Partout à Cotonou</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Visual Column (Floating Circle Dish) -->
+            <div class="lg:col-span-5 hidden lg:block relative">
+                <!-- Glowing element in back -->
+                <div class="absolute -inset-4 bg-brand-accent/25 rounded-full filter blur-3xl opacity-30 animate-pulse"></div>
+                <div class="relative rounded-3xl overflow-hidden border-4 border-white/5 shadow-2xl shadow-black/80 rotate-2 hover:rotate-0 transition-transform duration-500">
+                    <img src="Broche-kebab.jpg" 
+                         alt="Broche de Shawarma de près" 
+                         class="w-full h-[450px] object-cover hover:scale-105 transition-transform duration-700">
+                    <div class="absolute bottom-4 left-4 right-4 bg-brand-dark/90 backdrop-blur-md p-4 rounded-xl border border-white/10">
+                        <p class="text-sm font-semibold text-brand-accent">Le secret de la maison</p>
+                        <p class="text-xs text-brand-gray">Viande marinée pendant 24h avec des épices d'Orient et d'Afrique.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOTRE CONCEPT SECTION -->
+    <section id="concept" class="py-24 bg-brand-card/40 border-y border-white/5 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="text-brand-accent font-semibold text-sm tracking-widest uppercase block">La Qualité d'abord</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl">La passion du goût, tout simplement</h2>
+                <div class="w-16 h-1 bg-brand-accent mx-auto rounded-full"></div>
+                <p class="text-brand-gray leading-relaxed text-sm sm:text-base">
+                    Chez Shawarma House, chaque ingrédient est sélectionné avec soin auprès des producteurs locaux de Cotonou. Pas de compromis sur la fraîcheur, tout est préparé quotidiennement dans notre cuisine.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-brand-card p-8 rounded-2xl border border-white/5 hover:border-brand-accent/25 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center text-brand-accent text-2xl mb-6 group-hover:bg-brand-accent group-hover:text-brand-dark transition-all duration-300">
+                        <i class="fa-solid fa-drumstick-bite"></i>
+                    </div>
+                    <h3 class="font-display font-semibold text-xl mb-3">La Viande Marinée</h3>
+                    <p class="text-brand-gray text-sm leading-relaxed">
+                        Émincée finement et infusée aux épices naturelles. Une cuisson lente sur broche verticale qui garantit tendreté et croustillant.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-brand-card p-8 rounded-2xl border border-white/5 hover:border-brand-accent/25 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center text-brand-accent text-2xl mb-6 group-hover:bg-brand-accent group-hover:text-brand-dark transition-all duration-300">
+                        <i class="fa-solid fa-leaf"></i>
+                    </div>
+                    <h3 class="font-display font-semibold text-xl mb-3">Ingrédients Extra Frais</h3>
+                    <p class="text-brand-gray text-sm leading-relaxed">
+                        Des tomates juteuses, de la salade croquante et des cornichons parfumés assemblés à la commande pour une fraîcheur absolue.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-brand-card p-8 rounded-2xl border border-white/5 hover:border-brand-accent/25 transition-all duration-300 group">
+                    <div class="w-12 h-12 rounded-xl bg-brand-accent/10 flex items-center justify-center text-brand-accent text-2xl mb-6 group-hover:bg-brand-accent group-hover:text-brand-dark transition-all duration-300">
+                        <i class="fa-solid fa-pepper-hot"></i>
+                    </div>
+                    <h3 class="font-display font-semibold text-xl mb-3">Sauce Mystère House</h3>
+                    <p class="text-brand-gray text-sm leading-relaxed">
+                        Notre crème de toum (sauce ail maison) légendaire et notre sauce piquante spéciale qui réveillent les papilles à chaque bouchée.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- THE MENU SECTION -->
+    <section id="menu" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Section Header & Tabs -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+                <div class="space-y-3">
+                    <span class="text-brand-accent font-semibold text-sm tracking-widest uppercase block">Faites votre choix</span>
+                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl">Notre Menu Légendaire</h2>
+                    <p class="text-brand-gray text-sm sm:text-base">Cliquez pour ajouter au panier et composez votre commande parfaite.</p>
+                </div>
+                
+                <!-- Category Tabs -->
+                <div class="flex flex-wrap gap-2 bg-brand-card p-1.5 rounded-xl border border-white/5 w-full md:w-auto">
+                    <button onclick="filterMenu('all')" id="tab-all" class="menu-tab-active px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200">
+                        Tout
+                    </button>
+                    <button onclick="filterMenu('shawarma')" id="tab-shawarma" class="text-brand-gray hover:text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200">
+                        Shawarmas
+                    </button>
+                    <button onclick="filterMenu('burger')" id="tab-burger" class="text-brand-gray hover:text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200">
+                        Burgers & Accomp.
+                    </button>
+                    <button onclick="filterMenu('boisson')" id="tab-boisson" class="text-brand-gray hover:text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200">
+                        Boissons
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Grid Container -->
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 transition-opacity duration-300">
+                <!-- Items will be generated here by Javascript -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- GALERIE IMAGE SECTION -->
+    <section id="galerie" class="py-24 bg-brand-card/30 border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-4">
+                <span class="text-brand-accent font-semibold text-sm tracking-widest uppercase block">En Cuisine</span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-4xl">L'ambiance Shawarma House</h2>
+                <div class="w-16 h-1 bg-brand-accent mx-auto rounded-full"></div>
+            </div>
+
+            <!-- Image Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="relative overflow-hidden rounded-2xl aspect-square group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&q=80&w=600" 
+                         alt="Grillade de viande de poulet marinée" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <span class="font-medium text-sm">Viande de Poulet Dorée</span>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-2xl aspect-square group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1585238342024-78d387f4a707?auto=format&fit=crop&q=80&w=600" 
+                         alt="Sauce à l'ail et garnitures fraîches" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <span class="font-medium text-sm">Ingrédients Frais au Quotidien</span>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-2xl aspect-square group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1534308983496-4fabb1a015ee?auto=format&fit=crop&q=80&w=600" 
+                         alt="Préparation d'un wrap à la viande" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <span class="font-medium text-sm">Assemblage Minutieux</span>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-2xl aspect-square group cursor-pointer">
+                    <img src="Shawarma croustillant.jfif" 
+                         alt="Shawarma croustillant tout juste toasté" 
+                         class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
+                        <span class="font-medium text-sm">Dégustation Chaude</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CONTACT, INFOS & REAL LEAFLET MAP SECTION -->
+    <section id="contact" class="py-24 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+                
+                <!-- Contact Info Panel (Left) -->
+                <div class="lg:col-span-5 space-y-8">
+                    <div class="space-y-3">
+                        <span class="text-brand-accent font-semibold text-sm tracking-widest uppercase block">Où nous trouver ?</span>
+                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl">Venez nous rendre visite</h2>
+                        <p class="text-brand-gray leading-relaxed text-sm">
+                            Situé au cœur de Cotonou, notre restaurant vous accueille dans un cadre moderne et convivial. Vous pouvez aussi commander pour emporter ou vous faire livrer à domicile.
+                        </p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Card Address -->
+                        <div class="flex items-start space-x-4 bg-brand-card p-5 rounded-xl border border-white/5">
+                            <div class="w-10 h-10 bg-brand-accent/10 rounded-lg flex items-center justify-center text-brand-accent text-lg shrink-0">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Adresse</h4>
+                                <p class="text-brand-gray text-sm mt-1">Rue de la Plage, Fidjrossè, Cotonou, Bénin</p>
+                            </div>
+                        </div>
+
+                        <!-- Card Hours -->
+                        <div class="flex items-start space-x-4 bg-brand-card p-5 rounded-xl border border-white/5">
+                            <div class="w-10 h-10 bg-brand-accent/10 rounded-lg flex items-center justify-center text-brand-accent text-lg shrink-0">
+                                <i class="fa-solid fa-clock"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Horaires d'ouverture</h4>
+                                <div class="text-brand-gray text-sm mt-1 space-y-1">
+                                    <p>Lundi - Jeudi : 11h30 - 23h00</p>
+                                    <p class="text-brand-accent font-medium">Vendredi - Dimanche : 11h30 - 01h00</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Phone -->
+                        <div class="flex items-start space-x-4 bg-brand-card p-5 rounded-xl border border-white/5">
+                            <div class="w-10 h-10 bg-brand-accent/10 rounded-lg flex items-center justify-center text-brand-accent text-lg shrink-0">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-white text-base">Téléphone & WhatsApp</h4>
+                                <p class="text-brand-accent text-lg font-bold mt-1 hover:underline">
+                                    <a href="tel:+2290166433333">+229 01 66 43 33 33</a>
+                                </p>
+                                <p class="text-brand-gray text-xs mt-0.5">Commande rapide disponible par appel ou chat.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leaflet Interactive Map Panel (Right) -->
+                <div class="lg:col-span-7 bg-brand-card p-6 rounded-3xl border border-white/5 shadow-xl space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="font-display font-bold text-lg">Carte de localisation</span>
+                        <a href="https://www.google.com/maps/place/Shawarma+house/@6.3706849,2.4497876,17z" target="_blank" class="text-xs text-brand-accent hover:underline flex items-center gap-1.5">
+                            <i class="fa-solid fa-up-right-from-square"></i> Ouvrir dans Google Maps
+                        </a>
+                    </div>
+                    <!-- Map Mount Node -->
+                    <div id="map" class="shadow-inner relative bg-neutral-900 overflow-hidden">
+                        <!-- Fallback message for map loader -->
+                        <div class="absolute inset-0 flex items-center justify-center text-brand-gray text-xs">
+                            Chargement de la carte interactive...
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#080808] border-t border-white/5 py-12 pb-24 md:pb-12 text-sm text-brand-gray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-center border-b border-white/5 pb-8 mb-8">
+                
+                <!-- Col 1: Logo & Slogan -->
+                <div class="flex items-center space-x-2 justify-center md:justify-start">
+                    <div class="w-8 h-8 bg-brand-accent rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-fire text-brand-dark text-sm"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-lg text-white">SHAWARMA <span class="text-brand-accent">HOUSE</span></span>
+                </div>
+
+                <!-- Col 2: Social Links -->
+                <div class="flex justify-center space-x-6 text-xl">
+                    <a href="#" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-facebook"></i></a>
+                    <a href="https://instagram.com" target="_blank" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/2290166433333" target="_blank" class="hover:text-brand-accent transition-colors"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+
+                <!-- Col 3: Copyright note -->
+                <div class="text-center md:text-right text-xs">
+                    &copy; 2026 Shawarma House Cotonou. Tous droits réservés.
+                </div>
+            </div>
+
+            <!-- Warning and Disclaimers / Made with love -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 text-xs">
+                <p>Abus de gourmandise recommandé chez nous.</p>
+                <p>Design UX premium par <span class="text-brand-accent font-medium">L'Expert Web UI/UX</span></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE CART DRAWER (Slide out from right) -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
+        <!-- Background backdrop -->
+        <div onclick="toggleCartDrawer()" class="absolute inset-0 bg-black/80 transition-opacity backdrop-blur-sm"></div>
+
+        <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+            <div class="w-screen max-w-md bg-brand-card border-l border-white/5 flex flex-col shadow-2xl">
+                <!-- Drawer Header -->
+                <div class="px-6 py-6 bg-[#151515] border-b border-white/5 flex items-center justify-between">
+                    <h3 class="font-display font-bold text-lg text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-basket-shopping text-brand-accent"></i>
+                        <span>Votre Panier Gourmand</span>
+                    </h3>
+                    <button onclick="toggleCartDrawer()" class="text-brand-gray hover:text-white p-2 rounded-lg">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Drawer Content List -->
+                <div class="flex-1 overflow-y-auto px-6 py-6 relative">
+                    <!-- Dynamic Cart Items loaded here -->
+                    <div id="cart-items" class="space-y-4"></div>
+                    
+                    <!-- Static Empty State Container (safe from innerHTML clearing) -->
+                    <div id="empty-cart-view" class="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
+                        <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center text-brand-gray/50 mx-auto">
+                            <i class="fa-solid fa-box-open text-3xl"></i>
+                        </div>
+                        <p class="text-brand-gray text-sm">Votre panier est encore vide.<br>Laissez-vous tenter par nos délicieux Shawarmas !</p>
+                        <button onclick="toggleCartDrawer()" class="bg-brand-accent/10 text-brand-accent border border-brand-accent/20 hover:bg-brand-accent hover:text-brand-dark px-4 py-2 rounded-full font-semibold text-xs transition-all duration-300">
+                            Parcourir le menu
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Drawer Footer Summary -->
+                <div id="cart-footer" class="hidden px-6 py-6 bg-[#151515] border-t border-white/5 space-y-4">
+                    <div class="flex justify-between items-center font-semibold text-base">
+                        <span>Sous-total</span>
+                        <span id="cart-total" class="text-brand-accent text-xl">0 FCFA</span>
+                    </div>
+                    <p class="text-brand-gray text-xs">Les frais de livraison seront calculés en fonction de votre zone à Cotonou.</p>
+                    
+                    <!-- Checkout options buttons -->
+                    <div class="grid grid-cols-1 gap-2.5 pt-2">
+                        <button onclick="checkoutWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2 text-sm shadow-lg shadow-emerald-500/10">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>Commander par WhatsApp</span>
+                        </button>
+                        <a href="tel:+2290166433333" class="w-full bg-brand-accent hover:bg-brand-accentHover text-brand-dark font-extrabold py-3.5 rounded-xl transition-all duration-300 flex items-center justify-center space-x-2 text-sm text-center">
+                            <i class="fa-solid fa-phone"></i>
+                            <span>Commander par Appel</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FLOATING CALL ACTION BUTTON (Mobile Only) -->
+    <div class="fixed bottom-6 left-6 right-6 md:hidden z-40 flex items-center space-x-3">
+        <!-- Floating phone call button -->
+        <a href="tel:+2290166433333" class="flex-1 bg-brand-accent text-brand-dark font-black py-4 px-6 rounded-2xl shadow-2xl shadow-brand-accent/30 flex items-center justify-center space-x-3 text-base active:scale-95 transition-all">
+            <i class="fa-solid fa-phone-volume text-lg animate-bounce"></i>
+            <span>APPELER POUR COMMANDER</span>
+        </a>
+        
+        <!-- Quick Cart Shortcut Button -->
+        <button onclick="toggleCartDrawer()" class="p-4 bg-brand-card border border-white/10 text-white rounded-2xl shadow-xl relative active:scale-95 transition-all">
+            <i class="fa-solid fa-basket-shopping text-lg text-brand-accent"></i>
+            <span id="floating-cart-count" class="hidden absolute -top-1 -right-1 bg-white text-brand-dark font-bold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+    </div>
+
+    <!-- LEAFLET MAP & INTERACTION SCRIPTS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script>
+        // MENU DATA
+        const menuItems = [
+            {
+                id: 'sh-poulet',
+                title: 'Shawarma Poulet Classique',
+                category: 'shawarma',
+                description: 'Poulet rôti émincé, sauce toum (ail) secrète, frites maison croustillantes et cornichons libanais dans un pain artisanal.',
+                price: 2500,
+                badge: 'Populaire',
+                image: 'Shawarma Poulet Classique.jfif'
+            },
+            {
+                id: 'sh-viande',
+                title: 'Shawarma Viande Gourmet',
+                category: 'shawarma',
+                description: 'Bœuf tendre mariné, sauce tarator (sésame), oignons frais sumac, persil et tomates mûres.',
+                price: 3000,
+                badge: 'Chef\'s Choice',
+                image: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'sh-double-mixte',
+                title: 'Le Super Double Mixte',
+                category: 'shawarma',
+                description: 'Double ration de poulet et bœuf combinés, fromage cheddar fondant, frites intérieures et sauce piquante.',
+                price: 4500,
+                badge: 'Best Seller',
+                image: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'bg-house',
+                title: 'Burger Gourmet House',
+                category: 'burger',
+                description: 'Pain brioché toasté, steak haché frais, cheddar mûr, oignons caramélisés et notre sauce barbecue maison.',
+                price: 3500,
+                badge: 'Nouveau',
+                image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'side-frites',
+                title: 'Frites Maison Épicées XL',
+                category: 'burger',
+                description: 'Frites coupées à la main, saupoudrées de sel épicé spécial maison, servies avec sauce toum à volonté.',
+                price: 1500,
+                badge: null,
+                image: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'bs-cocktail',
+                title: 'Cocktail Fruité de Fidjrossè',
+                category: 'boisson',
+                description: 'Mélange frais pressé d\'ananas local du Bénin, fruit de la passion et menthe fraîche. Sans sucres ajoutés.',
+                price: 1500,
+                badge: 'Frais',
+                image: 'https://images.unsplash.com/photo-1505252585461-04db1eb84625?auto=format&fit=crop&q=80&w=400'
+            },
+            {
+                id: 'bs-soda',
+                title: 'Boisson Gazeuse au choix',
+                category: 'boisson',
+                description: 'Coca-Cola, Fanta, Sprite ou eau minérale fraîche pour accompagner votre festin.',
+                price: 800,
+                badge: null,
+                image: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&q=80&w=400'
+            }
+        ];
+
+        // STATE MANAGEMENT
+        let cart = [];
+
+        // ONLOAD INITIALIZATION
+        window.onload = function() {
+            // Render menu
+            renderMenu('all');
+            
+            // Render Leaflet Map centered on Cotonou coord: 6.3706796, 2.4523625
+            initMap();
+        };
+
+        // RENDER MENU FUNCTION
+        function renderMenu(category) {
+            const grid = document.getElementById('menu-grid');
+            if (!grid) return;
+            grid.style.opacity = '0';
+            
+            setTimeout(() => {
+                grid.innerHTML = '';
+                const filtered = category === 'all' ? menuItems : menuItems.filter(item => item.category === category);
+                
+                filtered.forEach(item => {
+                    const badgeHtml = item.badge ? `
+                        <span class="absolute top-4 left-4 z-10 bg-brand-accent text-brand-dark text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-full shadow-md">
+                            ${item.badge}
+                        </span>
+                    ` : '';
+
+                    const card = document.createElement('div');
+                    card.className = "bg-brand-card rounded-2xl overflow-hidden border border-white/5 hover:border-brand-accent/30 hover:shadow-xl hover:shadow-brand-accent/5 transition-all duration-300 flex flex-col group relative";
+                    card.innerHTML = `
+                        ${badgeHtml}
+                        <div class="relative overflow-hidden aspect-[4/3] bg-neutral-900">
+                            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-brand-card to-transparent opacity-60"></div>
+                        </div>
+                        <div class="p-6 flex flex-col flex-1 justify-between space-y-4">
+                            <div class="space-y-2">
+                                <h3 class="font-display font-bold text-lg text-white group-hover:text-brand-accent transition-colors duration-200">${item.title}</h3>
+                                <p class="text-brand-gray text-xs leading-relaxed line-clamp-3">${item.description}</p>
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                                <span class="font-display font-black text-lg text-brand-accent">${item.price.toLocaleString('fr-FR')} FCFA</span>
+                                <button onclick="addToCart('${item.id}')" class="p-3 bg-brand-accent/10 hover:bg-brand-accent text-brand-accent hover:text-brand-dark rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group/btn">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                    <span class="text-xs font-bold">Ajouter</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+                grid.style.opacity = '1';
+            }, 150);
+        }
+
+        // FILTER MENU TABS
+        function filterMenu(category) {
+            const tabs = ['all', 'shawarma', 'burger', 'boisson'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    if (t === category) {
+                        btn.className = "menu-tab-active px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200 shadow-md";
+                    } else {
+                        btn.className = "text-brand-gray hover:text-white px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold tracking-wide transition-all duration-200";
+                    }
+                }
+            });
+            renderMenu(category);
+        }
+
+        // MOBILE MENU TOGGLE
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            if (menu && icon) {
+                if (menu.classList.contains('hidden')) {
+                    menu.classList.remove('hidden');
+                    icon.className = 'fa-solid fa-xmark text-2xl';
+                } else {
+                    menu.classList.add('hidden');
+                    icon.className = 'fa-solid fa-bars text-2xl';
+                }
+            }
+        }
+
+        // LEAFLET MAP INITIALIZATION
+        function initMap() {
+            // Coordinates of Shawarma house Cotonou (Fidjrossè near beach)
+            const coords = [6.3706796, 2.4523625]; 
+            const mapContainer = document.getElementById('map');
+            if (!mapContainer) return;
+
+            const map = L.map('map', {
+                scrollWheelZoom: false
+            }).setView(coords, 16);
+
+            // Dark thematic map tiles from CartoDB (perfect for our sleek dark UI)
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; OpenStreetMap &copy; CARTO',
+                subdomains: 'abcd',
+                maxZoom: 20
+            }).addTo(map);
+
+            // Custom elegant Marker icon
+            const customIcon = L.divIcon({
+                html: `
+                    <div class="relative w-10 h-10 bg-brand-accent rounded-full border-4 border-[#0D0D0D] flex items-center justify-center shadow-lg shadow-brand-accent/50">
+                        <i class="fa-solid fa-fire text-brand-dark text-base"></i>
+                        <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-accent opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-brand-accent"></span>
+                        </span>
+                    </div>
+                `,
+                className: '',
+                iconSize: [40, 40],
+                iconAnchor: [20, 20]
+            });
+
+            // Add marker to map
+            const marker = L.marker(coords, { icon: customIcon }).addTo(map);
+            marker.bindPopup(`
+                <div style="background-color: #1A1A1A; color: white; padding: 4px; border-radius: 8px; font-family: 'Poppins', sans-serif;">
+                    <strong style="color: #FF9900; font-size: 14px;">Shawarma House Cotonou</strong><br>
+                    <span style="font-size: 11px; color: #A3A3A3;">Fidjrossè, Rue de la Plage. Ouvert tous les jours !</span>
+                </div>
+            `).openPopup();
+        }
+
+        // CART LOGIC
+        function toggleCartDrawer() {
+            const drawer = document.getElementById('cart-drawer');
+            if (drawer) {
+                drawer.classList.toggle('hidden');
+            }
+        }
+
+        function addToCart(itemId) {
+            const product = menuItems.find(p => p.id === itemId);
+            if (!product) return;
+
+            const existing = cart.find(c => c.item.id === itemId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({
+                    item: product,
+                    quantity: 1
+                });
+            }
+
+            updateCartUI();
+            
+            // Brief visually pleasing pop-up instead of annoying alerts
+            showNotification(`${product.title} ajouté au panier !`);
+        }
+
+        function removeFromCart(itemId) {
+            const index = cart.findIndex(c => c.item.id === itemId);
+            if (index > -1) {
+                if (cart[index].quantity > 1) {
+                    cart[index].quantity -= 1;
+                } else {
+                    cart.splice(index, 1);
+                }
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const cartItemsContainer = document.getElementById('cart-items');
+            const emptyView = document.getElementById('empty-cart-view');
+            const footer = document.getElementById('cart-footer');
+            const cartCountLabel = document.getElementById('cart-count');
+            const floatingCartCountLabel = document.getElementById('floating-cart-count');
+            const totalLabel = document.getElementById('cart-total');
+
+            if (!cartItemsContainer || !emptyView || !footer || !totalLabel) return;
+
+            // Count total items
+            const totalItems = cart.reduce((acc, c) => acc + c.quantity, 0);
+            
+            // Show badge if cart is not empty
+            if (totalItems > 0) {
+                if (cartCountLabel) {
+                    cartCountLabel.textContent = totalItems;
+                    cartCountLabel.classList.remove('hidden');
+                }
+                if (floatingCartCountLabel) {
+                    floatingCartCountLabel.textContent = totalItems;
+                    floatingCartCountLabel.classList.remove('hidden');
+                }
+            } else {
+                if (cartCountLabel) cartCountLabel.classList.add('hidden');
+                if (floatingCartCountLabel) floatingCartCountLabel.classList.add('hidden');
+            }
+
+            // Clean only the items container list (safe from empty-cart-view deletion)
+            cartItemsContainer.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyView.classList.remove('hidden');
+                footer.classList.add('hidden');
+                return;
+            }
+
+            emptyView.classList.add('hidden');
+            footer.classList.remove('hidden');
+
+            let subtotal = 0;
+
+            cart.forEach(cartItem => {
+                const totalItemPrice = cartItem.item.price * cartItem.quantity;
+                subtotal += totalItemPrice;
+
+                const element = document.createElement('div');
+                element.className = "flex items-center justify-between bg-brand-dark p-4 rounded-xl border border-white/5 space-x-3";
+                element.innerHTML = `
+                    <img src="${cartItem.item.image}" alt="${cartItem.item.title}" class="w-16 h-16 object-cover rounded-lg shrink-0">
+                    <div class="flex-1 min-w-0">
+                        <h4 class="text-sm font-semibold text-white truncate">${cartItem.item.title}</h4>
+                        <p class="text-xs text-brand-accent font-bold mt-1">${cartItem.item.price.toLocaleString('fr-FR')} FCFA</p>
+                    </div>
+                    <div class="flex items-center space-x-2 bg-brand-card rounded-lg border border-white/5 p-1">
+                        <button onclick="removeFromCart('${cartItem.item.id}')" class="w-7 h-7 flex items-center justify-center rounded bg-brand-dark hover:bg-brand-accent/20 hover:text-brand-accent text-xs">
+                            <i class="fa-solid fa-minus"></i>
+                        </button>
+                        <span class="text-xs font-bold w-5 text-center">${cartItem.quantity}</span>
+                        <button onclick="addToCart('${cartItem.item.id}')" class="w-7 h-7 flex items-center justify-center rounded bg-brand-dark hover:bg-brand-accent/20 hover:text-brand-accent text-xs">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(element);
+            });
+
+            totalLabel.textContent = `${subtotal.toLocaleString('fr-FR')} FCFA`;
+        }
+
+        // WHATSAPP CHECKOUT GENERATOR
+        function checkoutWhatsApp() {
+            if (cart.length === 0) return;
+
+            let message = `Bonjour Shawarma House Cotonou ! Je souhaite commander :\n\n`;
+            let total = 0;
+
+            cart.forEach(cartItem => {
+                const totalItemPrice = cartItem.item.price * cartItem.quantity;
+                total += totalItemPrice;
+                message += `• *${cartItem.quantity}x* ${cartItem.item.title} (_${cartItem.item.price.toLocaleString('fr-FR')} FCFA_)\n`;
+            });
+
+            message += `\n*Total des produits :* ${total.toLocaleString('fr-FR')} FCFA\n`;
+            message += `*Livraison souhaitée à :* Cotonou (Précisez votre quartier ici...)\n\nMerci de me confirmer la commande et le délai de livraison.`;
+
+            const encodedText = encodeURIComponent(message);
+            // Phone number +229 01 66 43 33 33 (clean format 2290166433333)
+            const whatsappUrl = `https://wa.me/2290166433333?text=${encodedText}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // POP-UP NOTIFICATION CREATION
+        function showNotification(text) {
+            // Check if notification box already exists
+            let container = document.getElementById('notification-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'notification-container';
+                container.className = "fixed bottom-24 right-6 z-50 flex flex-col space-y-2 pointer-events-none";
+                document.body.appendChild(container);
+            }
+
+            const notif = document.createElement('div');
+            notif.className = "bg-brand-card border-l-4 border-brand-accent text-white px-5 py-3.5 rounded-xl shadow-2xl flex items-center space-x-3 text-sm font-medium transform translate-y-5 opacity-0 transition-all duration-300 max-w-sm pointer-events-auto";
+            notif.innerHTML = `
+                <i class="fa-solid fa-circle-check text-brand-accent text-base"></i>
+                <span>${text}</span>
+            `;
+
+            container.appendChild(notif);
+
+            // Trigger animations
+            setTimeout(() => {
+                notif.classList.remove('translate-y-5', 'opacity-0');
+            }, 50);
+
+            // Auto dismiss
+            setTimeout(() => {
+                notif.classList.add('translate-y-5', 'opacity-0');
+                setTimeout(() => {
+                    notif.remove();
+                }, 300);
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
